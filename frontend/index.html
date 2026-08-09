@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Codex — AI Codebase Assistant</title>
+<link rel="stylesheet" href="/static/style.css" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,500&family=Public+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+<body>
+
+<div class="shell">
+
+  <!-- ================= header ================= -->
+  <header class="top-bar">
+    <div class="brand">
+      <span class="brand-mark">C</span>
+      <div class="brand-text">
+        <span class="brand-name">Codex</span>
+        <span class="brand-tag">AI-powered codebase intelligence</span>
+      </div>
+    </div>
+    <div id="health-line" class="vitals-line dim">checking connection…</div>
+  </header>
+
+  <div class="layout">
+
+    <!-- ================= SIDEBAR ================= -->
+    <aside class="sidebar">
+
+      <section class="card">
+        <h2 class="card-title">Add a Project</h2>
+        <div class="tab-row">
+          <button class="tab-btn active" data-mode="clone">Clone from GitHub</button>
+          <button class="tab-btn" data-mode="upload">Upload archive</button>
+        </div>
+
+        <div id="clone-form" class="index-form">
+          <label>Repository URL</label>
+          <input id="repo-url" type="text" placeholder="https://github.com/user/repo" />
+          <label>Branch</label>
+          <input id="repo-branch" type="text" placeholder="main" />
+          <label>Project name <span class="optional">(optional)</span></label>
+          <input id="repo-name" type="text" placeholder="leave blank to infer" />
+          <button id="clone-btn" class="primary-btn">Clone &amp; Index</button>
+        </div>
+
+        <div id="upload-form" class="index-form hidden">
+          <label>Project name</label>
+          <input id="upload-name" type="text" placeholder="name this project" />
+          <label>.zip archive</label>
+          <input id="upload-file" type="file" accept=".zip" />
+          <button id="upload-btn" class="primary-btn">Upload &amp; Index</button>
+        </div>
+
+        <div id="index-status" class="status-line"></div>
+      </section>
+
+      <section class="card grow">
+        <h2 class="card-title">Indexed Projects</h2>
+        <div id="project-list" class="project-list">
+          <div class="empty-hint">No projects indexed yet — add one above</div>
+        </div>
+      </section>
+
+      <div class="sidebar-footer">
+        Active project: <span id="active-project-name">none selected</span>
+      </div>
+    </aside>
+
+    <!-- ================= MAIN ================= -->
+    <main class="main">
+
+      <!-- tool tabs -->
+      <nav class="tabs">
+        <button class="mode-btn active" data-panel="ask">Ask</button>
+        <button class="mode-btn" data-panel="explain">Explain</button>
+        <button class="mode-btn" data-panel="usages">Find Usages</button>
+        <button class="mode-btn" data-panel="similar">Find Similar</button>
+        <button class="mode-btn" data-panel="docs">Generate Docs</button>
+      </nav>
+
+      <!-- ============ signature: instrument-panel pipeline ============ -->
+      <figure class="instrument-panel" id="pipeline">
+        <figcaption>Request pipeline</figcaption>
+        <div class="gauges">
+
+          <div class="gauge pipe-node" data-agent="planner">
+            <svg viewBox="0 0 40 40" class="gauge-svg">
+              <circle cx="20" cy="20" r="16" class="gauge-track" />
+              <circle cx="20" cy="20" r="16" class="gauge-progress" />
+            </svg>
+            <span class="gauge-label">Planner</span>
+          </div>
+
+          <div class="connector"></div>
+
+          <div class="gauge pipe-node" data-agent="retriever">
+            <svg viewBox="0 0 40 40" class="gauge-svg">
+              <circle cx="20" cy="20" r="16" class="gauge-track" />
+              <circle cx="20" cy="20" r="16" class="gauge-progress" />
+            </svg>
+            <span class="gauge-label">Retriever</span>
+          </div>
+
+          <div class="connector"></div>
+
+          <div class="gauge pipe-node" data-agent="code_analyzer">
+            <svg viewBox="0 0 40 40" class="gauge-svg">
+              <circle cx="20" cy="20" r="16" class="gauge-track" />
+              <circle cx="20" cy="20" r="16" class="gauge-progress" />
+            </svg>
+            <span class="gauge-label">Analyzer</span>
+          </div>
+
+          <div class="connector"></div>
+
+          <div class="gauge pipe-node" data-agent="reasoning">
+            <svg viewBox="0 0 40 40" class="gauge-svg">
+              <circle cx="20" cy="20" r="16" class="gauge-track" />
+              <circle cx="20" cy="20" r="16" class="gauge-progress" />
+            </svg>
+            <span class="gauge-label">Reasoning</span>
+          </div>
+
+          <div class="connector"></div>
+
+          <div class="gauge pipe-node" data-agent="response">
+            <svg viewBox="0 0 40 40" class="gauge-svg">
+              <circle cx="20" cy="20" r="16" class="gauge-track" />
+              <circle cx="20" cy="20" r="16" class="gauge-progress" />
+            </svg>
+            <span class="gauge-label">Response</span>
+          </div>
+
+        </div>
+      </figure>
+
+      <div class="content-scroll" id="content-scroll">
+
+        <!-- ASK -->
+        <section class="panel active" id="panel-ask">
+          <div id="chat-log" class="chat-log"></div>
+        </section>
+
+        <!-- EXPLAIN -->
+        <section class="panel" id="panel-explain">
+          <p class="panel-hint">Enter a function, class, or file name to explain.</p>
+          <div class="inline-form">
+            <input id="explain-symbol" type="text" placeholder="e.g. authenticate_user" />
+            <button id="explain-btn" class="primary-btn">Explain</button>
+          </div>
+          <div id="explain-result" class="result-block"></div>
+        </section>
+
+        <!-- FIND USAGES -->
+        <section class="panel" id="panel-usages">
+          <p class="panel-hint">Enter a variable or function name to trace its usages.</p>
+          <div class="inline-form">
+            <input id="usages-var" type="text" placeholder="e.g. current_user" />
+            <button id="usages-btn" class="primary-btn">Find Usages</button>
+          </div>
+          <div id="usages-result" class="result-block"></div>
+        </section>
+
+        <!-- FIND SIMILAR -->
+        <section class="panel" id="panel-similar">
+          <p class="panel-hint">Paste a code snippet to find similar code elsewhere in the project.</p>
+          <textarea id="similar-code" rows="6" placeholder="paste code here..."></textarea>
+          <button id="similar-btn" class="primary-btn">Find Similar Code</button>
+          <div id="similar-result" class="result-block"></div>
+        </section>
+
+        <!-- GENERATE DOCS -->
+        <section class="panel" id="panel-docs">
+          <p class="panel-hint">Leave blank for whole-project documentation, or specify a file.</p>
+          <div class="inline-form">
+            <input id="docs-target" type="text" placeholder="optional: file path" />
+            <button id="docs-btn" class="primary-btn">Generate Docs</button>
+          </div>
+          <div id="docs-result" class="result-block"></div>
+        </section>
+
+      </div>
+
+      <!-- ask input bar -->
+      <div class="ask-bar" id="ask-bar">
+        <input id="ask-input" type="text" placeholder="Ask about the codebase's architecture, a function, a bug…" />
+        <button id="ask-send" class="primary-btn">Send</button>
+      </div>
+    </main>
+
+  </div>
+</div>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
